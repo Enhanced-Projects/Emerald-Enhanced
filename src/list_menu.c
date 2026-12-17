@@ -1,4 +1,4 @@
-#include "global.h"
+    #include "global.h"
 #include "menu.h"
 #include "list_menu.h"
 #include "window.h"
@@ -1046,7 +1046,7 @@ const u8 RyuDifficultyModDescs[18][75] =
     _("Random party members drop to 1 HP\noccasionally while exploring."),
     _("Random party members lose half\ntheir current hp occasionally."),
     _("Revelation Mode\nAll four horsemen effects above."),
-    _("Pokemon don't have abilities,\nnatures, or held items."),
+    _("The game will mostly be\nusing generation 1 (RBY) mechanics."),
     _("Pokemon evolve 10 levels late."),
     _("Team Aether's Magnetosphere always\nactive."),
     _("Player's pokemon always move last."),

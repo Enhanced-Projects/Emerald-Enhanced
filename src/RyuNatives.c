@@ -3310,22 +3310,38 @@
     {
         int badges = CountBadges();
         int scale = gSpecialVar_0x8000;
-        int cost = 0;
         int basecost = gSpecialVar_0x8001;
-        int curmoney = GetMoney(&gSaveBlock1Ptr->money); 
-        int curbankmoney = GetGameStat(GAME_STAT_FRONTIERBANK_BALANCE);
-        curmoney += curbankmoney;
-        cost = basecost + ((scale * curmoney) / 100);
-        if (curmoney >= cost){
+        u64 totalFunds = (u64)GetMoney(&gSaveBlock1Ptr->money) + GetGameStat(GAME_STAT_FRONTIERBANK_BALANCE);
+        u64 cost = (u32)basecost + (((u64)scale * totalFunds) / 100);
+        u32 displayCost = (cost > 0xFFFFFFFF) ? 0xFFFFFFFF : cost;
+
+        gSpecialVar_0x8002 = FALSE;
+        SetGameStat(GAME_STAT_TEMP32BITSTORAGE, 0);
+        if (cost <= totalFunds && cost <= 0xFFFFFFFF)
+        {
             gSpecialVar_0x8002 = TRUE;
-            SetGameStat(GAME_STAT_TEMP32BITSTORAGE, cost);
+            SetGameStat(GAME_STAT_TEMP32BITSTORAGE, (u32)cost);
         }
-        ConvertIntToDecimalStringN(gStringVar1, cost, 0, 7);
+        ConvertUIntToDecimalStringN(gStringVar1, displayCost, 0, 7);
     }
 
     void ryuTakeReservedMoney(void)
     {
-        RemoveMoney(&gSaveBlock1Ptr->money, GetGameStat(GAME_STAT_TEMP32BITSTORAGE));
+        u32 cost = GetGameStat(GAME_STAT_TEMP32BITSTORAGE);
+        u32 walletBalance = GetMoney(&gSaveBlock1Ptr->money);
+        u32 bankBalance = GetGameStat(GAME_STAT_FRONTIERBANK_BALANCE);
+        u32 walletPayment = (cost < walletBalance) ? cost : walletBalance;
+        u32 bankPayment = cost - walletPayment;
+
+        SetGameStat(GAME_STAT_TEMP32BITSTORAGE, 0);
+        if (bankPayment > bankBalance)
+        {
+            gSpecialVar_0x8002 = FALSE;
+            return;
+        }
+
+        RemoveMoney(&gSaveBlock1Ptr->money, walletPayment);
+        SetGameStat(GAME_STAT_FRONTIERBANK_BALANCE, bankBalance - bankPayment);
     }
 
 

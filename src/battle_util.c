@@ -1357,7 +1357,7 @@ u8 TrySetCantSelectMoveBattleScript(void)
     u16 *choicedMove = &gBattleStruct->choicedMove[gActiveBattler];
     u16 weather = gBattleWeather;
     u16 ability = GetBattlerAbility(gActiveBattler);
-    u8 split = gBattleMoves[move].split;
+    u8 split = GetBattleMoveSplit(move);
 
 
     if ((ability == ABILITY_LUNATIC) && (weather == WEATHER_ECLIPSE_ANY) && (split == SPLIT_STATUS)){
@@ -1571,7 +1571,7 @@ u8 CheckMoveLimitations(u8 battlerId, u8 unusableMoves, u8 check)
             unusableMoves |= gBitTable[i];
         else if (holdEffect == HOLD_EFFECT_ASSAULT_VEST && gBattleMoves[gBattleMons[battlerId].moves[i]].power == 0)
             unusableMoves |= gBitTable[i];
-        else if (gBattleMoves[gBattleMons[battlerId].moves[i]].split == SPLIT_SPECIAL && gBattleMons[battlerId].ability == ABILITY_LUNATIC && gBattleWeather == WEATHER_ECLIPSE_ANY)
+        else if (GetBattleMoveSplit(gBattleMons[battlerId].moves[i]) == SPLIT_SPECIAL && gBattleMons[battlerId].ability == ABILITY_LUNATIC && gBattleWeather == WEATHER_ECLIPSE_ANY)
             unusableMoves |= gBitTable[i];
         else if (IsGravityPreventingMove(gBattleMons[battlerId].moves[i]))
             unusableMoves |= gBitTable[i];
@@ -8460,7 +8460,7 @@ bool8 ShouldGetStatBadgeBoost(u16 badgeFlag, u8 battlerId)
 
 u8 GetBattleMoveSplit(u32 moveId)
 {
-    if (IS_MOVE_STATUS(moveId) || B_PHYSICAL_SPECIAL_SPLIT >= GEN_4)
+    if (IS_MOVE_STATUS(moveId) || (!GetModFlag(GEN1_MOD) && B_PHYSICAL_SPECIAL_SPLIT >= GEN_4))
         return gBattleMoves[moveId].split;
     else if (gBattleMoves[moveId].type < TYPE_MYSTERY)
         return SPLIT_PHYSICAL;

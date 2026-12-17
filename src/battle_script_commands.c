@@ -1671,6 +1671,8 @@ u32 GetTotalAccuracy(u32 battlerAtk, u32 battlerDef, u32 move)
 static void Cmd_accuracycheck(void)
 {
     u16 type, move = T2_READ_16(gBattlescriptCurrInstr + 5);
+    u32 accuracy;
+    bool32 missed;
 
     if (move == ACC_CURR_MOVE)
         move = gCurrentMove;
@@ -1698,7 +1700,12 @@ static void Cmd_accuracycheck(void)
             return;
 
         // final calculation
-        if ((Random() % 100 + 1) > GetTotalAccuracy(gBattlerAttacker, gBattlerTarget, move))
+        accuracy = GetTotalAccuracy(gBattlerAttacker, gBattlerTarget, move);
+        missed = (Random() % 100 + 1) > accuracy;
+        if (!missed && GetModFlag(GEN1_MOD) && accuracy >= 100)
+            missed = (Random() % 256 == 0);
+
+        if (missed)
         {
             gMoveResultFlags |= MOVE_RESULT_MISSED;
             if (gBattleTypeFlags & BATTLE_TYPE_DOUBLE &&
@@ -1849,6 +1856,51 @@ s32 CalcCritChanceStage(u8 battlerAtk, u8 battlerDef, u32 move, bool32 recordAbi
     return critChance;
 }
 
+u16 GetGen1CritChance(u8 battlerAtk, u32 move)
+{
+    u32 chance = gBaseStats[gBattleMons[battlerAtk].species].baseSpeed / 2;
+
+    // Gen I uses base Speed / 2, multiplied by 8 for high-crit moves.
+    if (gBattleMoves[move].flags & FLAG_HIGH_CRIT)
+        chance *= 8;
+    // Focus Energy's Gen I bug quarters the critical-hit chance.
+    if (gBattleMons[battlerAtk].status2 & STATUS2_FOCUS_ENERGY)
+        chance /= 4;
+
+    if (chance > 255)
+        chance = 255;
+    return chance;
+}
+
+static u8 RollGen1CriticalHit(u8 battlerAtk, u32 move)
+{
+    u16 critChance = GetGen1CritChance(battlerAtk, move);
+
+    if (Random() % 256 < critChance)
+        return TRUE;
+#ifdef RYU_PUNISH_SAVE_STATE
+    else if ((FlagGet(FLAG_RYU_SAVE_STATE_DETECTED) == TRUE)
+            && (FlagGet(FLAG_RYU_HARDCORE_MODE) == TRUE)
+            && (GetBattlerSide(battlerAtk) == B_SIDE_OPPONENT))
+        return TRUE;
+#endif
+    else if ((Random() % 256 < critChance)
+            && (gBattleMons[battlerAtk].friendship == 255)
+            && (GetBattlerSide(battlerAtk) == B_SIDE_PLAYER)
+            && (!(gBattleTypeFlags & BATTLE_TYPE_FRONTIER)))
+    {
+        if (((GetBattlerPosition(battlerAtk) == B_POSITION_PLAYER_RIGHT)
+                && (!(gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER)))
+                || (GetBattlerPosition(battlerAtk) == B_POSITION_PLAYER_RIGHT))
+        {
+            gBattleMons[battlerAtk].friendship -= 5;
+            return 2;
+        }
+    }
+
+    return FALSE;
+}
+
 static void Cmd_critcalc(void)
 {
     s32 critChance = CalcCritChanceStage(gBattlerAttacker, gBattlerTarget, gCurrentMove, TRUE);
@@ -1860,6 +1912,8 @@ static void Cmd_critcalc(void)
         gIsCriticalHit = FALSE;
     else if (critChance == -2)
         gIsCriticalHit = TRUE;
+    else if (GetModFlag(GEN1_MOD))
+        gIsCriticalHit = RollGen1CriticalHit(gBattlerAttacker, gCurrentMove);
     else if (Random() % sCriticalHitChance[critChance] == 0)
         gIsCriticalHit = TRUE;
 #ifdef RYU_PUNISH_SAVE_STATE

@@ -20,12 +20,14 @@
 #include "mon_markings.h"
 #include "naming_screen.h"
 #include "overworld.h"
+#include "overworld_notif.h"
 #include "palette.h"
 #include "pc_screen_effect.h"
 #include "pokemon.h"
 #include "pokemon_icon.h"
 #include "pokemon_summary_screen.h"
 #include "pokemon_storage_system.h"
+#include "ryu_challenge_modifiers.h"
 #include "script.h"
 #include "sound.h"
 #include "string_util.h"
@@ -36,11 +38,16 @@
 #include "walda_phrase.h"
 #include "window.h"
 #include "constants/items.h"
+#include "constants/general.h"
 #include "constants/maps.h"
 #include "constants/moves.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "field_message_box.h"
+
+static const u8 sText_Gen1HeldItemSentToBag[] = _("Gen 1 Mode: {STR_VAR_1} sent to your bag.");
+static const u8 sText_Gen1HeldItemSentToPC[] = _("Gen 1 Mode: {STR_VAR_1} sent to the Item PC.");
+static const u8 sText_Gen1HeldItemLost[] = _("Gen 1 Mode: {STR_VAR_1} was lost.");
 
 struct WallpaperTable
 {
@@ -6280,10 +6287,34 @@ static void SetMovedMonData(u8 boxId, u8 position)
     sMovingMonOrigBoxPos = position;
 }
 
+static void HandleGen1BoxToPartyHeldItem(void)
+{
+    u16 item = GetMonData(&sPSSData->movingMon, MON_DATA_HELD_ITEM);
+    u16 noItem = ITEM_NONE;
+    const u8 *notification;
+
+    if (item == ITEM_NONE)
+        return;
+
+    SetMonData(&sPSSData->movingMon, MON_DATA_HELD_ITEM, &noItem);
+    CopyItemName(item, gStringVar1);
+
+    if (AddBagItem(item, 1))
+        notification = sText_Gen1HeldItemSentToBag;
+    else if (AddPCItem(item, 1))
+        notification = sText_Gen1HeldItemSentToPC;
+    else
+        notification = sText_Gen1HeldItemLost;
+
+    QueueNotification(notification, NOTIFY_GENERAL, 120);
+}
+
 static void SetPlacedMonData(u8 boxId, u8 position)
 {
     if (boxId == TOTAL_BOXES_COUNT)
     {
+        if (sMovingMonOrigBoxId != TOTAL_BOXES_COUNT && GetModFlag(GEN1_MOD))
+            HandleGen1BoxToPartyHeldItem();
         gPlayerParty[position] = sPSSData->movingMon;
     }
     else

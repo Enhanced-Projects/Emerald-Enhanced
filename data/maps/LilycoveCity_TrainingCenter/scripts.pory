@@ -3,6 +3,7 @@ LilycoveCity_TrainingCenter_MapScripts::
 	.byte 0
 	
 TC_EvIvCheckerScript::
+	call TC_EconomyStatsFee
 	setvar VAR_0x8001, 0
     special RyuFillStatsBuffers
 	delay 30
@@ -10,6 +11,9 @@ TC_EvIvCheckerScript::
 	bufferpartymonnick 1, 0
 	msgbox Ryu_Stats
 	removeinfobox
+	modflag GET ECONOMY_MODE
+	compare VAR_RESULT, TRUE
+	goto_if_eq TC_IVEV_ECONOMY_NOHEAL
 	goto_if_set FLAG_RYU_HARDCORE_MODE, TC_IVEV_NOHEAL
 	goto_if_set FLAG_RYU_NO_MERCY_MODE, TC_IVEV_NOHEAL
 	delay 10
@@ -18,7 +22,12 @@ TC_EvIvCheckerScript::
 	release
 	end
 
+TC_IVEV_ECONOMY_NOHEAL::
+	release
+	end
+
 TC_EvIvCheckerNoHealScript::
+	call TC_EconomyStatsFee
 	setvar VAR_0x8001, 0
     special RyuFillStatsBuffers
 	delay 30
@@ -34,6 +43,32 @@ TC_EvIvCheckerNoHealScript::
 	setflag FLAG_TEMP_9
 	release
 	end
+
+TC_EconomyStatsFee::
+	modflag GET ECONOMY_MODE
+	compare VAR_RESULT, TRUE
+	goto_if_ne TC_EconomyStatsFee_Return
+	setvar VAR_0x8000, 1
+	setvar VAR_0x8001, 0
+	callnative ryuCalculatePercentileMoneyCost
+	msgbox TC_EconomyStatsFee_Prompt, MSGBOX_YESNO
+	compare VAR_RESULT, NO
+	goto_if_eq TC_EconomyStatsFee_Declined
+	compare VAR_0x8002, TRUE
+	goto_if_eq TC_EconomyStatsFee_Pay
+	msgbox TC_EconomyStatsFee_Unaffordable
+	release
+	end
+
+TC_EconomyStatsFee_Declined::
+	msgbox TC_EconomyStatsFee_DeclinedText
+	release
+	end
+
+TC_EconomyStatsFee_Pay::
+	callnative ryuTakeReservedMoney
+TC_EconomyStatsFee_Return::
+	return
 
 ShowMonDataInfoBox::
     special RyuFillStatsBuffers
@@ -66,6 +101,15 @@ TC_IVEV_NOHEAL::
 
 TC_HCNZ_CANTHEAL:
 	.string "You're in a restricted game mode.\nYou can't heal here.$"
+
+TC_EconomyStatsFee_Prompt:
+	.string "Stat analysis costs ¥{STR_VAR_1}\n(1% of your total wealth).\pProceed with the analysis?$"
+
+TC_EconomyStatsFee_Unaffordable:
+	.string "You can't afford the stat analysis.$"
+
+TC_EconomyStatsFee_DeclinedText:
+	.string "You decline to pay for the analysis.$"
 
 @================================================================================================== Training Center Entry
 	

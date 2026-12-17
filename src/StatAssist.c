@@ -770,7 +770,7 @@ void RyuBufferBattleMovesData(void)
     StringAppend(gStringVar4, gStringVar1);
     StringAppend(gStringVar4, sText_SingleSpace);
     StringAppend(gStringVar4, sStatStrings[13]);
-    StringAppend(gStringVar4, sSplitStrings[gBattleMoves[move1].split]);
+    StringAppend(gStringVar4, sSplitStrings[GetBattleMoveSplit(move1)]);
     StringAppend(gStringVar4, sText_Newline);
     //buffer move 2
     StringAppend(gStringVar4, gMoveNames[move2]);
@@ -784,7 +784,7 @@ void RyuBufferBattleMovesData(void)
     StringAppend(gStringVar4, gStringVar1);
     StringAppend(gStringVar4, sText_SingleSpace);
     StringAppend(gStringVar4, sStatStrings[13]);
-    StringAppend(gStringVar4, sSplitStrings[gBattleMoves[move2].split]);
+    StringAppend(gStringVar4, sSplitStrings[GetBattleMoveSplit(move2)]);
     StringAppend(gStringVar4, sText_Newline);
     //buffer move 3
     StringAppend(gStringVar4, gMoveNames[move3]);
@@ -798,7 +798,7 @@ void RyuBufferBattleMovesData(void)
     StringAppend(gStringVar4, gStringVar1);
     StringAppend(gStringVar4, sText_SingleSpace);
     StringAppend(gStringVar4, sStatStrings[13]);
-    StringAppend(gStringVar4, sSplitStrings[gBattleMoves[move3].split]);
+    StringAppend(gStringVar4, sSplitStrings[GetBattleMoveSplit(move3)]);
     StringAppend(gStringVar4, sText_Newline);
     //buffer move 4
     StringAppend(gStringVar4, gMoveNames[move4]);
@@ -812,7 +812,7 @@ void RyuBufferBattleMovesData(void)
     StringAppend(gStringVar4, gStringVar1);
     StringAppend(gStringVar4, sText_SingleSpace);
     StringAppend(gStringVar4, sStatStrings[13]);
-    StringAppend(gStringVar4, sSplitStrings[gBattleMoves[move4].split]);
+    StringAppend(gStringVar4, sSplitStrings[GetBattleMoveSplit(move4)]);
     StringAppend(gStringVar4, sText_Newline);
 }
 

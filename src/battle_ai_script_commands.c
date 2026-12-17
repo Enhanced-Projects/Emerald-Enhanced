@@ -3,6 +3,7 @@
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_ai_script_commands.h"
+#include "battle_script_commands.h"
 #include "battle_factory.h"
 #include "battle_setup.h"
 #include "data.h"
@@ -10,6 +11,7 @@
 #include "pokemon.h"
 #include "random.h"
 #include "recorded_battle.h"
+#include "ryu_challenge_modifiers.h"
 #include "util.h"
 #include "constants/abilities.h"
 #include "constants/battle_ai.h"
@@ -868,8 +870,18 @@ static void RestoreBattlerData(u8 battlerId)
 static bool32 AI_GetIfCrit(u32 move, u8 battlerAtk, u8 battlerDef)
 {
     bool32 isCrit;
+    s32 critChance = CalcCritChanceStage(battlerAtk, battlerDef, move, FALSE);
 
-    switch (CalcCritChanceStage(battlerAtk, battlerDef, move, FALSE))
+    if (GetModFlag(GEN1_MOD))
+    {
+        if (critChance == -1)
+            return FALSE;
+        if (critChance == -2)
+            return TRUE;
+        return Random() % 256 < GetGen1CritChance(battlerAtk, move);
+    }
+
+    switch (critChance)
     {
     case -1:
     case 0:
