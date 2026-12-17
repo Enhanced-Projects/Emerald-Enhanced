@@ -103,7 +103,7 @@ TC_HCNZ_CANTHEAL:
 	.string "You're in a restricted game mode.\nYou can't heal here.$"
 
 TC_EconomyStatsFee_Prompt:
-	.string "Stat analysis costs ¥{STR_VAR_1}\n(1% of your total wealth).\pProceed with the analysis?$"
+	.string "Stat analysis costs ¥{STR_VAR_1}\nProceed with the analysis?$"
 
 TC_EconomyStatsFee_Unaffordable:
 	.string "You can't afford the stat analysis.$"
