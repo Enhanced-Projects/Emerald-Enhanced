@@ -144,13 +144,13 @@ RF_NurseHealParty::
 	end
 
 RF_NurseEconomyPrompt:
-	.string "I can heal your team for ¥{STR_VAR_1},\nhalf the Pokécenter rate.\pWould you like me to help?$"
+	.string "{COLOR LIGHT_RED}{SHADOW RED}I can make the kids feel better,\nbut I need ¥{STR_VAR_1}\n to do it.... Stuff is getting\lexpensive...$"
 
 RF_NurseEconomyUnaffordable:
-	.string "I'm sorry, you can't afford my\nhealing services right now.$"
+	.string "{COLOR LIGHT_RED}{SHADOW RED}I see, well,\nI can't use up my medicines\pWhat if someone has an emergency?$"
 
 RF_NurseEconomyDeclinedText:
-	.string "That's okay. Let me know if you\nchange your mind.$"
+	.string "{COLOR LIGHT_RED}{SHADOW RED}Okay! Let me know if you\nchange your mind!.$"
 
 RyuFollower_NurseAlreadyHealed::
 	call RyuFollower_NurseChatterSelector
