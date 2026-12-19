@@ -933,8 +933,10 @@ int GetTotalMoneyOwned(void){
 
 u32 ItemId_GetPrice(u32 itemId)
 {
+    u16 sanitizedItemId = SanitizeItemId(itemId);
     u32 priceModifier = (VarGet(VAR_RYU_PRICE_MULTIPLIER));
-    u32 oldprice = gItems[SanitizeItemId(itemId)].price;
+    u32 basePrice = gItems[sanitizedItemId].price;
+    u32 oldprice = basePrice;
 
     if (!(FlagGet(FLAG_RYU_SELLING_TO_FENCE)))//price multiplier no longer does anything except during magma.
     {
@@ -947,7 +949,7 @@ u32 ItemId_GetPrice(u32 itemId)
 
     oldprice = (oldprice * priceModifier / 1000);
     if (GetModFlag(ECONOMY_MODE) == TRUE){
-        u16 type = ItemId_GetPocket(itemId);
+        u16 type = ItemId_GetPocket(sanitizedItemId);
         switch (type){
             case ITEMS_POCKET:
                 oldprice = (oldprice * 23) + ((GetTotalMoneyOwned() / 1000) * 45);
@@ -962,8 +964,21 @@ u32 ItemId_GetPrice(u32 itemId)
                 oldprice = (oldprice * 15) + ((GetTotalMoneyOwned() / 1000) * 33);
             break;
         }
+        if (oldprice < basePrice)
+            oldprice = basePrice;
     }
     return oldprice;
+}
+
+u32 ItemId_GetSellPrice(u32 itemId)
+{
+    u32 basePrice = gItems[SanitizeItemId(itemId)].price;
+    u32 price = ItemId_GetPrice(itemId);
+
+    if (GetModFlag(ECONOMY_MODE) == TRUE && price > basePrice * 2)
+        price = basePrice * 2;
+
+    return price;
 }
 
 u8 ItemId_GetHoldEffect(u16 itemId)

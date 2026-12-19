@@ -83,7 +83,11 @@ RyuFollower_NurseJoy::
 	fadescreen FADE_TO_BLACK
 	drawfullscreenimage SCENEBGNURSE
 	goto_if_set FLAG_RYU_DOING_RYU_CHALLENGE, RF_NurseChallenge
+	modflag GET ECONOMY_MODE
+	compare VAR_RESULT, TRUE
+	goto_if_eq RF_NurseJoyEconomyAvailable
 	goto_if_set FLAG_TEMP_8, RyuFollower_NurseAlreadyHealed
+RF_NurseJoyEconomyAvailable::
 	msgbox RF_ShouldIHeal, MSGBOX_YESNO
 	compare VAR_RESULT, YES
 	goto_if_eq RF_NurseHeal
@@ -101,6 +105,34 @@ RyuFollower_NurseJoy::
 	end
 
 RF_NurseHeal::
+	modflag GET ECONOMY_MODE
+	compare VAR_RESULT, TRUE
+	goto_if_eq RF_NurseEconomyCharge
+	goto RF_NurseHealParty
+
+RF_NurseEconomyCharge::
+	setvar VAR_0x8000, 11
+	setvar VAR_0x8001, 1151
+	callnative ryuCalculateHalfPercentileMoneyCost
+	msgbox RF_NurseEconomyPrompt, MSGBOX_YESNO
+	compare VAR_RESULT, NO
+	goto_if_eq RF_NurseEconomyDeclined
+	compare VAR_0x8002, TRUE
+	goto_if_eq RF_NurseEconomyPaid
+	msgbox RF_NurseEconomyUnaffordable
+	goto RF_NurseEconomyCancelled
+
+RF_NurseEconomyDeclined::
+	msgbox RF_NurseEconomyDeclinedText
+RF_NurseEconomyCancelled::
+	clearfullscreenimage
+	fadescreen FADE_FROM_BLACK
+	release
+	end
+
+RF_NurseEconomyPaid::
+	callnative ryuTakeReservedMoney
+RF_NurseHealParty::
 	special HealPlayerParty
 	delay 10
 	msgbox RF_OkayAllBetter
@@ -110,6 +142,15 @@ RF_NurseHeal::
 	fadescreen FADE_FROM_BLACK
 	release
 	end
+
+RF_NurseEconomyPrompt:
+	.string "I can heal your team for ¥{STR_VAR_1},\nhalf the Pokécenter rate.\pWould you like me to help?$"
+
+RF_NurseEconomyUnaffordable:
+	.string "I'm sorry, you can't afford my\nhealing services right now.$"
+
+RF_NurseEconomyDeclinedText:
+	.string "That's okay. Let me know if you\nchange your mind.$"
 
 RyuFollower_NurseAlreadyHealed::
 	call RyuFollower_NurseChatterSelector

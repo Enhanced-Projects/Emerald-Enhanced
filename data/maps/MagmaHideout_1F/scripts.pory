@@ -87,10 +87,18 @@ MH_ShellyArrival::
 MH_FollowerShellyScript::
 	compare VAR_RYU_QUEST_AQUA, 105
 	goto_if_eq MH_FollowerShellyPostBoss
+	modflag GET ECONOMY_MODE
+	compare VAR_RESULT, TRUE
+	goto_if_eq MH_ShellyEconomyNoHeal
 	msgbox ShellyOfferHeal MSGBOX_YESNO
 	compare VAR_RESULT, 1
 	goto_if_eq MH_ShellyHeal
 	msgbox MH_ShellyChatter
+	closemessage
+	end
+
+MH_ShellyEconomyNoHeal::
+	msgbox MH_ShellyEconomyNoHealText
 	closemessage
 	end
 
@@ -102,6 +110,9 @@ MH_FollowerShellyPostBoss::
 
 MH_ShellyReturnToOffice:
 	.string "We really need to get back\nto the office.$"
+
+MH_ShellyEconomyNoHealText:
+	.string "Sorry, I can't afford to heal\nyour team right now.$"
 
 MH_ShellyHeal::
 	special HealPlayerParty

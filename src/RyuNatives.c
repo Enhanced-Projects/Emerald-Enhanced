@@ -3306,13 +3306,13 @@
         gSpecialVar_0x8001 = currentmoney;
     }
 
-    void ryuCalculatePercentileMoneyCost(void)
+    static void RyuCalculatePercentileMoneyCost(u32 divisor)
     {
         int badges = CountBadges();
         int scale = gSpecialVar_0x8000;
         int basecost = gSpecialVar_0x8001;
         u64 totalFunds = (u64)GetMoney(&gSaveBlock1Ptr->money) + GetGameStat(GAME_STAT_FRONTIERBANK_BALANCE);
-        u64 cost = (u32)basecost + (((u64)scale * totalFunds) / 100);
+        u64 cost = ((u32)basecost + (((u64)scale * totalFunds) / 100)) / divisor;
         u32 displayCost = (cost > 0xFFFFFFFF) ? 0xFFFFFFFF : cost;
 
         gSpecialVar_0x8002 = FALSE;
@@ -3323,6 +3323,16 @@
             SetGameStat(GAME_STAT_TEMP32BITSTORAGE, (u32)cost);
         }
         ConvertUIntToDecimalStringN(gStringVar1, displayCost, 0, 7);
+    }
+
+    void ryuCalculatePercentileMoneyCost(void)
+    {
+        RyuCalculatePercentileMoneyCost(1);
+    }
+
+    void ryuCalculateHalfPercentileMoneyCost(void)
+    {
+        RyuCalculatePercentileMoneyCost(2);
     }
 
     void ryuTakeReservedMoney(void)
